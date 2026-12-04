@@ -1,6 +1,7 @@
 package com.bootcamp.smarthome.device;
 
 import com.bootcamp.smarthome.exceptions.InvalidValueException;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * A programmable smart thermostat.
@@ -8,6 +9,7 @@ import com.bootcamp.smarthome.exceptions.InvalidValueException;
  * Controls the target temperature in Celsius.
  * The valid operating range is 10.0 °C to 35.0 °C (inclusive).
  */
+@Slf4j
 public class SmartThermostat extends Device {
 
     /** Current target temperature in Celsius. Valid range: 10.0–35.0 inclusive. */
@@ -32,7 +34,7 @@ public class SmartThermostat extends Device {
             throw new InvalidValueException("Temperature: ", temp, "Is not allowed");
         }
         this.temperature = temp;
-        System.out.println(getName() + " temperature set to " + temp + " °C");
+        log.info("{} temperature set to {} °C", getName(), temp);
     }
 
     @Override
@@ -46,7 +48,7 @@ public class SmartThermostat extends Device {
         } else if (command.equals("TURN_OFF")) {
             turnOff();
         } else {
-            System.out.println("Unknown command for SmartThermostat '" + getName() + "': " + command);
+            log.warn("Unknown command for SmartThermostat '{}': {}", getName(), command);
         }
     }
 

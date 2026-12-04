@@ -1,9 +1,10 @@
 package com.bootcamp.smarthome.controller;
 
 import com.bootcamp.smarthome.device.Device;
+import com.bootcamp.smarthome.exceptions.DeviceNotFoundException;
+import com.bootcamp.smarthome.exceptions.DeviceOfflineException;
 import com.bootcamp.smarthome.exceptions.HomeAutomationException;
-import org.slf4j.LoggerFactory;
-import org.slf4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Central hub that manages all registered smart devices.
@@ -11,10 +12,10 @@ import org.slf4j.Logger;
  * Devices are stored in a fixed-size array (maximum {@value #MAX_DEVICES}).
  * The controller routes commands to devices by their ID.
  */
+@Slf4j
 public class HomeController {
 
     public static final int MAX_DEVICES = 8;
-    private static final Logger logger = LoggerFactory.getLogger(HomeController.class);
 
     private final Device[] devices = new Device[MAX_DEVICES];
     private int deviceCount = 0;
@@ -75,26 +76,24 @@ public class HomeController {
             String deviceId = CommandParser.extractDeviceId(fullCommand);
             String command = CommandParser.extractCommand(fullCommand);
         try {
-            logger.debug("a command is received for id: {} , {} ", deviceId, fullCommand);
+            log.debug("Command {} received for id {}", command, deviceId);
             Device device = findDevice(deviceId);
 
             if (device == null) {
-                logger.warn("Command skipped, the device is not found: {} ", deviceId);
-                return;
+                throw new DeviceNotFoundException("Device not found");
             }
 
             if (!device.isOnline()) {
-                logger.warn("Command skipped, the device is offline {}", device);
-                return;
+                throw new DeviceOfflineException("Device is offline");
             }
 
             device.executeCommand(command);
-            logger.info("Command executed successfully : {}", command);
+            log.info("Command executed successfully : {}", command);
         } catch (HomeAutomationException e) {
-            logger.error("An exception is caught during command processing");
-            throw new HomeAutomationException("Command " + fullCommand + " failed for device " + deviceId + " ", e);
-        } finally {
-            System.out.println("Command processing ended for device" + deviceId);
+            throw new HomeAutomationException("Command '" + fullCommand + "' failed for device '" + deviceId + "'", e);
+        }
+        finally {
+            log.info("Command processing ended for device {}", deviceId);
         }
     }
 

@@ -1,9 +1,7 @@
 package com.bootcamp.smarthome.device;
 
 import com.bootcamp.smarthome.exceptions.InvalidCommandException;
-import org.slf4j.LoggerFactory;
-
-import org.slf4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * A PIN-protected smart door lock.
@@ -11,11 +9,11 @@ import org.slf4j.Logger;
  * The lock can be locked or unlocked via a 4-digit PIN.
  * Every failed unlock attempt is treated as a security event.
  */
+@Slf4j
 public class SmartLock extends Device {
 
     private boolean isLocked;
     private final String storedPin;
-    private static final Logger logger = LoggerFactory.getLogger(SmartLock.class);
 
     public SmartLock(String deviceId, String name, boolean isOnline, String pin) {
         super(deviceId, name, isOnline);
@@ -37,17 +35,17 @@ public class SmartLock extends Device {
 
         if (pin.equals(storedPin)) {
             isLocked = false;
-            System.out.println(getName() + " unlocked successfully.");
+            log.info("{}, is unlocked successfully", getName());
         }
         else {
-            logger.error("SECURITY ALERT: PIN IS INCORRECT");
+            log.error("SECURITY ALERT: PIN IS INCORRECT");
         }
 
     }
 
     public void lock() {
         isLocked = true;
-        System.out.println(getName() + " locked.");
+        log.info("{}, locked", getName());
     }
 
     @Override
@@ -63,7 +61,7 @@ public class SmartLock extends Device {
         } else if (command.equals("TURN_OFF")) {
             turnOff();
         } else {
-            System.out.println("Unknown command for SmartLock '" + getName() + "': " + command);
+            log.warn("Unknown command for SmartLock {}  : {} ", getName(), command);
         }
     }
 

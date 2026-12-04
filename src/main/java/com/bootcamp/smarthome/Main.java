@@ -6,6 +6,8 @@ import com.bootcamp.smarthome.device.SmartLight;
 import com.bootcamp.smarthome.device.SmartLock;
 import com.bootcamp.smarthome.device.SmartThermostat;
 import com.bootcamp.smarthome.exceptions.HomeAutomationException;
+import lombok.extern.slf4j.Slf4j;
+
 
 /**
  * Entry point for the Smart Home Controller demo.
@@ -13,6 +15,7 @@ import com.bootcamp.smarthome.exceptions.HomeAutomationException;
  * Registers several smart devices, then runs a series of scenarios that
  * exercise normal operation as well as edge cases and error conditions.
  */
+@Slf4j
 public class Main {
 
     public static void main(String[] args) throws HomeAutomationException {
@@ -47,11 +50,15 @@ public class Main {
             SmartThermostat mainThermostat = (SmartThermostat) found;
             mainThermostat.setTemperature(99.0);
         } catch (HomeAutomationException e) {
-            System.out.println(e.getMessage());
+            log.error("Exception occurred: ", e);
         }
-        System.out.println("\n=== Scenario 4: Offline device ===");
-        // LIGHT_03 is offline — command should be skipped with a warning
-        controller.sendCommand("LIGHT_03 TURN_ON");
+        try {
+            System.out.println("\n=== Scenario 4: Offline device ===");
+            // LIGHT_03 is offline — command should be skipped with a warning
+            controller.sendCommand("LIGHT_03 TURN_ON");
+        } catch (HomeAutomationException e) {
+            log.error("Error occured: ", e);
+        }
 
         System.out.println("\n=== Scenario 5: Unlock with correct PIN ===");
         // Direct call to validatePin() to demonstrate intended correct behaviour
@@ -63,13 +70,15 @@ public class Main {
             System.out.println("\n=== Scenario 6: Unlock with null PIN ===");
             controller.sendCommand("LOCK_02 UNLOCK");
         } catch (HomeAutomationException e) {
-            System.out.println(e.getMessage());
+            log.error("Exception occurred: ", e);
         }
-
-        System.out.println("\n=== Scenario 7: Find non-existent device ===");
-        controller.sendCommand("SENSOR_99 TURN_ON");
-
-        System.out.println("\n=== All scenarios complete ===");
-        controller.printAllDevices();
+        try {
+            System.out.println("\n=== Scenario 7: Find non-existent device ===");
+            controller.sendCommand("SENSOR_99 TURN_ON");
+        } catch (RuntimeException e) {
+            log.error("Command skipped, device is not found:", e);
+        }
+            System.out.println("\n=== All scenarios complete ===");
+            controller.printAllDevices();
     }
 }
