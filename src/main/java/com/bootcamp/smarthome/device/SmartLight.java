@@ -1,11 +1,15 @@
 package com.bootcamp.smarthome.device;
 
+import com.bootcamp.smarthome.exceptions.InvalidValueException;
+import lombok.extern.slf4j.Slf4j;
+
 /**
  * A dimmable smart light bulb.
  *
  * Supports brightness control in the range [0, 100] where
  * 0 = fully off (dimmed) and 100 = fully bright.
  */
+@Slf4j
 public class SmartLight extends Device {
 
     /** Brightness level. Valid range: 0–100 inclusive. */
@@ -25,13 +29,16 @@ public class SmartLight extends Device {
      *
      * Valid range: 0–100 inclusive.
      */
-    public void setBrightness(int level) {
+    public void setBrightness(int level) throws InvalidValueException {
+        if(level < 0 || level > 100) {
+            throw new InvalidValueException("Level ", level, "is not allowed!");
+        }
         this.brightness = level;
-        System.out.println(getName() + " brightness set to " + level + "%");
+        log.info(" {} brightness set to {}%", getName(), level);
     }
 
     @Override
-    public void executeCommand(String command) {
+    public void executeCommand(String command) throws InvalidValueException {
         if (command.startsWith("SET_BRIGHTNESS")) {
             String[] parts = command.split(" ");
             int level = (parts.length > 1) ? Integer.parseInt(parts[1]) : 50;
@@ -41,7 +48,7 @@ public class SmartLight extends Device {
         } else if (command.equals("TURN_OFF")) {
             turnOff();
         } else {
-            System.out.println("Unknown command for SmartLight '" + getName() + "': " + command);
+            log.warn("Unknown command for SmartLight {} : {} ", getName(), command);
         }
     }
 
